@@ -1,0 +1,8 @@
+{
+  "name": "AQENIS AI Salary Prediction",
+  "description": "Enterprise AI Salary Prediction, Resume & GitHub Analysis, Career Roadmap, and Market Analytics platform.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

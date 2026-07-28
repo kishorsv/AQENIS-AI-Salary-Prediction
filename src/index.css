@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-[#0A0C10] text-[#E2E8F0] antialiased selection:bg-cyan-500 selection:text-white;
+  }
+}
+
+.dark {
+  color-scheme: dark;
+}
