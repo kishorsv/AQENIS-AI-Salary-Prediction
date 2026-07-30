@@ -155,6 +155,14 @@ export interface LocationSalaryComparison {
   remoteOptionAvailability: string;
 }
 
+export interface CompensationBreakdown {
+  baseSalary: number;
+  rsuEquity: number;
+  annualBonus: number;
+  signingBonusOrPerks: number;
+  benefitsValue?: number;
+}
+
 export interface PredictionOutput {
   id: string;
   timestamp: string;
@@ -166,6 +174,7 @@ export interface PredictionOutput {
   explanationText: string;
   mlModelsBreakdown: MLModelResult[];
   skillImpacts: SkillImpact[];
+  compensationBreakdown?: CompensationBreakdown;
   resumeScore?: number;
   githubScore?: number;
   portfolioScore?: number;

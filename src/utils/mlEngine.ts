@@ -312,6 +312,12 @@ export function runMLEnsemble(input: PredictionInput): PredictionOutput {
     explanationText: `Our ensemble machine learning engine evaluated your profile against 420,000+ global salary benchmarks. Key positive drivers include your experience in ${input.desiredRole}, proficiency in high-value skills (${userSkills.slice(0, 3).join(', ') || 'Core Stack'}), and target market compensation tiers in ${input.locationCountry}. Adding missing high-demand skills like ${missingSkills.slice(0, 2).join(' and ')} could unlock an additional +15% to +22% salary ceiling.`,
     mlModelsBreakdown: mlBreakdown,
     skillImpacts: processedSkillImpacts,
+    compensationBreakdown: {
+      baseSalary: Math.round(finalPredictedUSD * 0.65),
+      rsuEquity: Math.round(finalPredictedUSD * 0.20),
+      annualBonus: Math.round(finalPredictedUSD * 0.10),
+      signingBonusOrPerks: Math.round(finalPredictedUSD * 0.05)
+    },
     resumeScore,
     githubScore,
     portfolioScore,
