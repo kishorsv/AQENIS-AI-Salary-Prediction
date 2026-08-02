@@ -1,5 +1,6 @@
 import React from 'react';
 import { UserProfile, UserRole } from '../types';
+import { useToast } from '../context/ToastContext';
 import {
   X,
   User,
@@ -27,10 +28,15 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   currentUser,
   setCurrentUser
 }) => {
+  const { toast } = useToast();
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    toast.success('Your profile expectations and location settings have been updated successfully.', {
+      title: 'Profile Updated'
+    });
     onClose();
   };
 

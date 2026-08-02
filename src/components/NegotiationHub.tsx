@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useToast } from '../context/ToastContext';
 import {
   DollarSign,
   Briefcase,
@@ -76,6 +77,7 @@ interface VoiceFeedback {
 }
 
 export const NegotiationHub: React.FC<NegotiationHubProps> = ({ currentUser, currentPrediction }) => {
+  const { toast } = useToast();
   const [activeSubTab, setActiveSubTab] = useState<'calculator' | 'voiceCoach' | 'hrSimulator' | 'comparator'>('voiceCoach');
 
   // Offer Calculator Form State
@@ -527,13 +529,18 @@ export const NegotiationHub: React.FC<NegotiationHubProps> = ({ currentUser, cur
       if (currentUser.desiredRole) {
         setOfferRole(currentUser.desiredRole);
       }
+      toast.success(`Loaded target benchmark ($${currentPrediction.estimatedSalary.toLocaleString()}) into negotiation calculator.`, {
+        title: 'Benchmark Synced'
+      });
     } else {
       setTargetSalary(188000);
+      toast.info('Set default $188,000 target salary benchmark.', { title: 'Default Target Set' });
     }
   };
 
   const handleGenerateStrategy = async () => {
     setIsGenerating(true);
+    toast.info('Generating data-driven counter-offer script and multi-scenario strategy...', { title: 'Building Strategy' });
     try {
       const res = await fetch('/api/negotiation-strategy', {
         method: 'POST',
@@ -561,8 +568,10 @@ export const NegotiationHub: React.FC<NegotiationHubProps> = ({ currentUser, cur
       const initialText = data.alternativeDrafts?.[0]?.emailText || data.primaryEmailDraft || '';
       setEditableDraftText(initialText);
       setSelectedDraftIdx(0);
+      toast.success('Negotiation playbook & custom counter-offer emails generated!', { title: 'Strategy Ready' });
     } catch (err) {
       console.error('Failed to generate strategy:', err);
+      toast.error('Could not generate negotiation strategy. Please try again.', { title: 'Generation Error' });
     } finally {
       setIsGenerating(false);
     }
@@ -580,6 +589,7 @@ export const NegotiationHub: React.FC<NegotiationHubProps> = ({ currentUser, cur
   const handleCopyEmail = (text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedEmail(true);
+    toast.info('Counter-offer email template copied to clipboard.', { title: 'Draft Copied' });
     setTimeout(() => setCopiedEmail(false), 2000);
   };
 
@@ -591,6 +601,7 @@ export const NegotiationHub: React.FC<NegotiationHubProps> = ({ currentUser, cur
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
+    toast.success('Counter-offer draft text file downloaded.', { title: 'File Downloaded' });
   };
 
   const handleSendSimMessage = (text: string) => {

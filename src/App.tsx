@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { UserProfile, PredictionInput, PredictionOutput } from './types';
+import { ToastProvider, useToast } from './context/ToastContext';
 import { Header } from './components/Header';
 import { LandingPage } from './components/LandingPage';
 import { SalaryPredictor } from './components/SalaryPredictor';
@@ -21,7 +22,8 @@ import { CareerCopilot } from './components/CareerCopilot';
 import { AdminPanel } from './components/AdminPanel';
 import { UserProfileModal } from './components/UserProfileModal';
 
-export default function App() {
+function AppContent() {
+  const { toast } = useToast();
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [activeTab, setActiveTab] = useState('landing');
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -67,16 +69,36 @@ export default function App() {
 
   const handleRunPrediction = async (input: PredictionInput) => {
     setIsPredicting(true);
+    toast.info('Evaluating features against XGBoost & LightGBM ensemble models...', {
+      title: 'Calculating ML Prediction',
+      duration: 3000
+    });
+
     try {
       const res = await fetch('/api/predict-salary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input)
       });
+
+      if (!res.ok) {
+        throw new Error(`Server returned HTTP ${res.status}`);
+      }
+
       const data: PredictionOutput = await res.json();
       setCurrentPrediction(data);
+
+      toast.success(
+        `Salary prediction generated! Target estimate: $${data.estimatedSalary?.toLocaleString() ?? '185,000'} / year`,
+        {
+          title: 'Prediction Complete'
+        }
+      );
     } catch (err) {
       console.error('Failed to calculate prediction:', err);
+      toast.error('Failed to run salary prediction model. Please check inputs and try again.', {
+        title: 'Prediction Error'
+      });
     } finally {
       setIsPredicting(false);
     }
@@ -166,5 +188,13 @@ export default function App() {
         setCurrentUser={setCurrentUser}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <AppContent />
+    </ToastProvider>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PredictionOutput, UserProfile } from '../types';
+import { useToast } from '../context/ToastContext';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import {
@@ -157,6 +158,7 @@ export const PredictionResultView: React.FC<PredictionResultViewProps> = ({
   onReset,
   currentUser
 }) => {
+  const { toast } = useToast();
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [economicScenario, setEconomicScenario] = useState<EconomicScenario>('balanced');
   const [activeTab, setActiveTab] = useState<'overview' | 'comp' | 'peers' | 'history' | 'edu_roi' | 'trend' | 'models' | 'forecast' | 'skills' | 'roadmap'>('overview');
@@ -792,9 +794,13 @@ export const PredictionResultView: React.FC<PredictionResultViewProps> = ({
 
       pdf.save(`AQENIS_Salary_Prediction_${prediction.id || 'Report'}.pdf`);
       setExportSuccess(true);
+      toast.success('Executive salary report PDF downloaded successfully.', {
+        title: 'Report Downloaded'
+      });
       setTimeout(() => setExportSuccess(false), 4000);
     } catch (err) {
       console.error('PDF generation error:', err);
+      toast.error('Failed to generate PDF report.', { title: 'Export Error' });
     }
   };
 
@@ -820,6 +826,9 @@ export const PredictionResultView: React.FC<PredictionResultViewProps> = ({
         pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
         pdf.save(`AQENIS_Salary_Prediction_${prediction.id || 'Report'}.pdf`);
         setExportSuccess(true);
+        toast.success('Executive salary report PDF downloaded successfully.', {
+          title: 'Report Downloaded'
+        });
         setTimeout(() => setExportSuccess(false), 4000);
       } else {
         generateDirectPdfReport();
@@ -870,8 +879,10 @@ Analyze your AI career trajectory & salary valuation at https://aqenis.ai`;
       link.href = imgData;
       link.download = `AQENIS_Career_Insight_${(prediction.input.desiredRole || 'Card').replace(/[^a-zA-Z0-9]/g, '_')}.png`;
       link.click();
+      toast.success('High-resolution social summary card downloaded.', { title: 'Card Saved' });
     } catch (err) {
       console.error('Failed to capture card image:', err);
+      toast.error('Could not render image card.', { title: 'Capture Error' });
     } finally {
       setIsCapturingCard(false);
     }
@@ -897,6 +908,7 @@ Analyze your AI career trajectory & salary valuation at https://aqenis.ai`;
               new ClipboardItem({ 'image/png': blob })
             ]);
             setCardCopiedSuccess(true);
+            toast.success('Summary card image copied to clipboard!', { title: 'Copied to Clipboard' });
             setTimeout(() => setCardCopiedSuccess(false), 3000);
           } catch (e) {
             console.warn('Clipboard image write failed, downloading image instead', e);
@@ -917,6 +929,7 @@ Analyze your AI career trajectory & salary valuation at https://aqenis.ai`;
     try {
       await navigator.clipboard.writeText(getShareableTextSummary());
       setTextCopiedSuccess(true);
+      toast.info('Shareable career summary text copied to clipboard.', { title: 'Text Copied' });
       setTimeout(() => setTextCopiedSuccess(false), 3000);
     } catch (e) {
       console.error('Copy text failed:', e);
@@ -927,11 +940,13 @@ Analyze your AI career trajectory & salary valuation at https://aqenis.ai`;
     try {
       await navigator.clipboard.writeText(window.location.href || 'https://aqenis.ai');
       setLinkCopiedSuccess(true);
+      toast.info('Direct app link copied to clipboard.', { title: 'Link Copied' });
       setTimeout(() => setLinkCopiedSuccess(false), 3000);
     } catch (e) {
       console.error('Copy link failed:', e);
     }
   };
+
 
   const handleShareTwitter = () => {
     const text = encodeURIComponent(getShareableTextSummary());
@@ -990,22 +1005,22 @@ Analyze your AI career trajectory & salary valuation at https://aqenis.ai`;
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                   : 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 border-cyan-400/30'
               }`}
-              title="Export summary of salary prediction and trajectory analysis to PDF"
+              title="Download structured PDF report of your salary prediction and market analysis"
             >
               {isExportingPdf ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
-                  <span>Generating PDF...</span>
+                  <span>Generating Report...</span>
                 </>
               ) : exportSuccess ? (
                 <>
                   <Check className="w-4 h-4 text-emerald-300" />
-                  <span>PDF Exported!</span>
+                  <span>Report Downloaded!</span>
                 </>
               ) : (
                 <>
-                  <FileText className="w-4 h-4 text-slate-950" />
-                  <span>Export to PDF</span>
+                  <Download className="w-4 h-4 text-slate-950" />
+                  <span>Download Report</span>
                 </>
               )}
             </button>
